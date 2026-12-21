@@ -1,0 +1,17 @@
+{
+  "name": "twiggy-monorepo",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "backend-server",
+    "next-ui"
+  ],
+  "scripts": {
+    "build:shared": "npm --workspace=@twiggy/shared run build",
+    "build:api": "npm --workspace=@twiggy/api run build",
+    "build:web": "npm --workspace=next-ui run build",
+    "build": "npm run build:shared && npm run build:api",
+    "test:api": "npm --workspace=@twiggy/api test",
+    "typecheck": "npm --workspace=@twiggy/shared run typecheck && npm --workspace=@twiggy/api run typecheck"
+  }
+}

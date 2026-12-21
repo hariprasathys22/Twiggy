@@ -1,0 +1,28 @@
+# Environment & Secrets (NEVER commit real secrets)
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+
+# Logs & runtime
+logs/
+*.log
+npm-debug.log*
+
+# Coverage & test artifacts
+coverage/
+.nyc_output/
+
+# OS & editor
+.DS_Store
+.vscode/
+.idea/
