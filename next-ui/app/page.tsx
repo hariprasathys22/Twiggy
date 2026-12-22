@@ -30,7 +30,9 @@ import {
   X,
   XCircle,
 } from "lucide-react";
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
@@ -1601,19 +1603,38 @@ export default function TwiggyApp() {
 }
 
 function FormattedText({ text }: { text: string }) {
-  const segments = text.split(/(\*\*[^*]+\*\*)/g);
   return (
-    <>
-      {segments.map((seg, i) =>
-        seg.startsWith("**") && seg.endsWith("**") ? (
-          <strong key={i} className="font-bold">
-            {seg.slice(2, -2)}
-          </strong>
-        ) : (
-          <Fragment key={i}>{seg}</Fragment>
-        )
-      )}
-    </>
+    <div className="space-y-2 [&_p]:leading-relaxed [&_ul]:list-disc [&_ul]:pl-4 [&_ul]:space-y-1 [&_ol]:list-decimal [&_ol]:pl-4 [&_ol]:space-y-1 [&_strong]:font-bold">
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          table: ({ children }) => (
+            <div className="overflow-x-auto my-2 rounded-xl border border-slate-200 bg-[#fffcf7]">
+              <table className="w-full text-left border-collapse text-[11px]">
+                {children}
+              </table>
+            </div>
+          ),
+          thead: ({ children }) => (
+            <thead className="bg-[#cbf3f0]/50 text-[#0f766e] font-bold">
+              {children}
+            </thead>
+          ),
+          th: ({ children }) => (
+            <th className="px-2.5 py-1.5 border-b border-slate-200 whitespace-nowrap">
+              {children}
+            </th>
+          ),
+          td: ({ children }) => (
+            <td className="px-2.5 py-1.5 border-b border-slate-100 text-slate-700">
+              {children}
+            </td>
+          ),
+        }}
+      >
+        {text}
+      </ReactMarkdown>
+    </div>
   );
 }
 
@@ -1634,7 +1655,7 @@ function MessageBubble({
           return (
             <div
               key={idx}
-              className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-wrap ${
+              className={`max-w-[92%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
                 isUser
                   ? "bg-[#ff9f1c] text-white font-semibold shadow-2xs"
                   : "bg-white text-[#182026] border border-slate-200/80 shadow-2xs"

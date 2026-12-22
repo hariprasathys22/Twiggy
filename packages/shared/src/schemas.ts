@@ -88,6 +88,8 @@ export const EvalTokenRequestSchema = z.object({
   diet: DietSchema.default("veg"),
   allergens: z.array(AllergenSchema).default([]),
   city: z.string().trim().min(1).max(80).default("Bengaluru"),
+  /** Budget in INR (required by automated eval contract). */
+  budget: z.number().positive().max(100_000).optional(),
   budgetPaise: z.number().int().positive().max(10_000_000).default(50_000),
   address: z.string().trim().min(1).max(300).optional(),
   location: GeoPointSchema.optional(),

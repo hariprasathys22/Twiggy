@@ -139,7 +139,22 @@ export async function POST(req: Request) {
           `/api/restaurants/${encodeURIComponent(restaurant_id)}/menu`,
           authHeader
         );
-        return res.data;
+        if (!res.ok) return res.data;
+        const rawDishes = Array.isArray(res.data.dishes)
+          ? (res.data.dishes as Array<Record<string, unknown>>)
+          : [];
+        return {
+          restaurant: res.data.restaurant,
+          dishes: rawDishes.map((d) => ({
+            id: d.id,
+            name: d.name,
+            price_inr: typeof d.pricePaise === "number" ? d.pricePaise / 100 : undefined,
+            diet_tag: d.dietTag,
+            spice_level: d.spiceLevel,
+            allergens: d.allergens,
+            prep_time_minutes: d.prepTimeMinutes,
+          })),
+        };
       },
     }),
 
@@ -155,7 +170,29 @@ export async function POST(req: Request) {
           method: "POST",
           body: JSON.stringify({ dishId: dish_id, quantity }),
         });
-        return res.data;
+        if (!res.ok) return res.data;
+        const cart = res.data.cart as Record<string, unknown> | undefined;
+        if (!cart) return res.data;
+        return {
+          cart: {
+            restaurant_id: cart.restaurantId,
+            restaurant_name: cart.restaurantName,
+            subtotal_inr:
+              typeof cart.subtotalPaise === "number" ? cart.subtotalPaise / 100 : 0,
+            eta_minutes: cart.etaMinutes,
+            items: Array.isArray(cart.items)
+              ? (cart.items as Array<Record<string, unknown>>).map((i) => ({
+                  dish_id: i.dishId,
+                  name: i.name,
+                  quantity: i.quantity,
+                  unit_price_inr:
+                    typeof i.unitPricePaise === "number" ? i.unitPricePaise / 100 : 0,
+                  line_total_inr:
+                    typeof i.lineTotalPaise === "number" ? i.lineTotalPaise / 100 : 0,
+                }))
+              : [],
+          },
+        };
       },
     }),
 
@@ -164,7 +201,29 @@ export async function POST(req: Request) {
       inputSchema: z.object({}),
       execute: async () => {
         const res = await callBackend("/api/cart", authHeader);
-        return res.data;
+        if (!res.ok) return res.data;
+        const cart = res.data.cart as Record<string, unknown> | undefined;
+        if (!cart) return res.data;
+        return {
+          cart: {
+            restaurant_id: cart.restaurantId,
+            restaurant_name: cart.restaurantName,
+            subtotal_inr:
+              typeof cart.subtotalPaise === "number" ? cart.subtotalPaise / 100 : 0,
+            eta_minutes: cart.etaMinutes,
+            items: Array.isArray(cart.items)
+              ? (cart.items as Array<Record<string, unknown>>).map((i) => ({
+                  dish_id: i.dishId,
+                  name: i.name,
+                  quantity: i.quantity,
+                  unit_price_inr:
+                    typeof i.unitPricePaise === "number" ? i.unitPricePaise / 100 : 0,
+                  line_total_inr:
+                    typeof i.lineTotalPaise === "number" ? i.lineTotalPaise / 100 : 0,
+                }))
+              : [],
+          },
+        };
       },
     }),
 
@@ -176,7 +235,16 @@ export async function POST(req: Request) {
         const res = await callBackend("/api/orders/preview", authHeader, {
           method: "POST",
         });
-        return res.data;
+        if (!res.ok) return res.data;
+        const preview = res.data.preview as Record<string, unknown> | undefined;
+        if (!preview) return res.data;
+        return {
+          preview: {
+            ...preview,
+            total_inr:
+              typeof preview.totalPaise === "number" ? preview.totalPaise / 100 : 0,
+          },
+        };
       },
     }),
 

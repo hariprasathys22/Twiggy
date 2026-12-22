@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { EvalTokenRequest } from "@twiggy/shared";
+import { inrToPaise, type EvalTokenRequest } from "@twiggy/shared";
 import { AuthError, NotFoundError } from "../lib/errors.js";
 import {
   generateBearerToken,
@@ -79,7 +79,8 @@ export class AuthService {
         location,
         diet: input.diet,
         allergens: input.allergens,
-        budgetPaise: input.budgetPaise,
+        budgetPaise:
+          input.budget !== undefined ? inrToPaise(input.budget) : input.budgetPaise,
       },
     });
 
