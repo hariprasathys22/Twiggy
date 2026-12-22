@@ -40,7 +40,9 @@ export interface RestaurantRecord {
   cuisine: string;
   location: GeoPoint;
   rating: number;
+  openHours?: string;
   isOpen: boolean;
+  priceBand?: number;
   /** Internal only: never returned directly to LLM tools to prevent prompt injection. */
   description: string;
 }
@@ -55,6 +57,7 @@ export interface DishRecord {
   allergens: string[] | null;
   safetyVerified: boolean;
   prepTimeMinutes: number;
+  rating?: number;
   isAvailable: boolean;
 }
 

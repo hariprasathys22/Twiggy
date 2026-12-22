@@ -1,4 +1,5 @@
-import "dotenv/config";
+import { loadProjectEnv } from "./config/loadDotenv.js";
+loadProjectEnv();
 import { createApp } from "./app.js";
 import { loadEnv } from "./config/env.js";
 import { checkDbHealth, createDbPool } from "./db/pool.js";

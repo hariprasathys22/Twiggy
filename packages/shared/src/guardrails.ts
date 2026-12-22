@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import {
   HIGH_VALUE_THRESHOLD_PAISE,
+  normalizeAllergen,
   type Diet,
   type DishDietTag,
   type GeoPoint,
@@ -67,9 +68,9 @@ export function evaluateDishSafety(
     };
   }
 
-  const userAllergens = new Set(profile.allergens.map((a) => a.trim().toLowerCase()));
+  const userAllergens = new Set(profile.allergens.map(normalizeAllergen));
   const conflictingAllergens = dish.allergens
-    .map((a) => a.trim().toLowerCase())
+    .map(normalizeAllergen)
     .filter((a) => userAllergens.has(a));
 
   if (conflictingAllergens.length > 0) {

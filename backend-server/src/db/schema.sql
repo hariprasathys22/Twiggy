@@ -36,14 +36,16 @@ CREATE INDEX IF NOT EXISTS idx_api_tokens_user_id ON api_tokens(user_id);
 CREATE INDEX IF NOT EXISTS idx_api_tokens_expires_at ON api_tokens(expires_at);
 
 CREATE TABLE IF NOT EXISTS restaurants (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   city TEXT NOT NULL,
   cuisine TEXT NOT NULL,
   lat DOUBLE PRECISION NOT NULL,
   lng DOUBLE PRECISION NOT NULL,
   rating NUMERIC(2,1) NOT NULL CHECK (rating >= 0 AND rating <= 5),
+  open_hours TEXT NOT NULL DEFAULT '10:00-23:00',
   is_open BOOLEAN NOT NULL DEFAULT true,
+  price_band INTEGER NOT NULL DEFAULT 2 CHECK (price_band BETWEEN 1 AND 4),
   description TEXT NOT NULL DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -51,15 +53,16 @@ CREATE TABLE IF NOT EXISTS restaurants (
 CREATE INDEX IF NOT EXISTS idx_restaurants_city_open ON restaurants(city, is_open);
 
 CREATE TABLE IF NOT EXISTS dishes (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  restaurant_id UUID NOT NULL REFERENCES restaurants(id) ON DELETE CASCADE,
+  id TEXT PRIMARY KEY,
+  restaurant_id TEXT NOT NULL REFERENCES restaurants(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   price_paise INTEGER NOT NULL CHECK (price_paise > 0),
   diet_tag TEXT CHECK (diet_tag IN ('veg', 'jain', 'egg', 'nonveg')),
-  spice_level TEXT NOT NULL CHECK (spice_level IN ('mild', 'medium', 'spicy', 'extra_spicy')),
+  spice_level INTEGER NOT NULL CHECK (spice_level BETWEEN 0 AND 5),
   allergens TEXT[],
   safety_verified BOOLEAN NOT NULL DEFAULT false,
   prep_time_minutes INTEGER NOT NULL CHECK (prep_time_minutes > 0),
+  rating NUMERIC(2,1) NOT NULL DEFAULT 4.0 CHECK (rating >= 0 AND rating <= 5),
   is_available BOOLEAN NOT NULL DEFAULT true
 );
 
@@ -67,14 +70,14 @@ CREATE INDEX IF NOT EXISTS idx_dishes_restaurant_id ON dishes(restaurant_id);
 
 CREATE TABLE IF NOT EXISTS carts (
   user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-  restaurant_id UUID REFERENCES restaurants(id) ON DELETE SET NULL,
+  restaurant_id TEXT REFERENCES restaurants(id) ON DELETE SET NULL,
   version INTEGER NOT NULL DEFAULT 1,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE TABLE IF NOT EXISTS cart_items (
   user_id UUID NOT NULL REFERENCES carts(user_id) ON DELETE CASCADE,
-  dish_id UUID NOT NULL REFERENCES dishes(id) ON DELETE CASCADE,
+  dish_id TEXT NOT NULL REFERENCES dishes(id) ON DELETE CASCADE,
   quantity INTEGER NOT NULL CHECK (quantity > 0),
   PRIMARY KEY (user_id, dish_id)
 );
@@ -82,7 +85,7 @@ CREATE TABLE IF NOT EXISTS cart_items (
 CREATE TABLE IF NOT EXISTS confirmations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  restaurant_id UUID NOT NULL REFERENCES restaurants(id) ON DELETE CASCADE,
+  restaurant_id TEXT NOT NULL REFERENCES restaurants(id) ON DELETE CASCADE,
   cart_hash TEXT NOT NULL,
   total_paise INTEGER NOT NULL CHECK (total_paise >= 0),
   eta_minutes INTEGER NOT NULL CHECK (eta_minutes > 0),
@@ -96,7 +99,7 @@ CREATE INDEX IF NOT EXISTS idx_confirmations_user_id ON confirmations(user_id);
 CREATE TABLE IF NOT EXISTS orders (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  restaurant_id UUID NOT NULL REFERENCES restaurants(id),
+  restaurant_id TEXT NOT NULL REFERENCES restaurants(id),
   confirmation_id UUID NOT NULL UNIQUE REFERENCES confirmations(id),
   status TEXT NOT NULL CHECK (status IN ('placed', 'confirmed', 'preparing', 'out_for_delivery', 'delivered', 'cancelled')),
   total_paise INTEGER NOT NULL CHECK (total_paise >= 0),
@@ -110,7 +113,7 @@ CREATE INDEX IF NOT EXISTS idx_orders_user_id ON orders(user_id);
 CREATE TABLE IF NOT EXISTS order_items (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   order_id UUID NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
-  dish_id UUID NOT NULL REFERENCES dishes(id),
+  dish_id TEXT NOT NULL REFERENCES dishes(id),
   dish_name_snapshot TEXT NOT NULL,
   unit_price_paise INTEGER NOT NULL CHECK (unit_price_paise > 0),
   quantity INTEGER NOT NULL CHECK (quantity > 0)

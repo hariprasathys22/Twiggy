@@ -13,5 +13,9 @@
     "build": "npm run build:shared && npm run build:api",
     "test:api": "npm --workspace=@twiggy/api test",
     "typecheck": "npm --workspace=@twiggy/shared run typecheck && npm --workspace=@twiggy/api run typecheck"
+  },
+  "dependencies": {
+    "@neon/config": "^1.18.2",
+    "@neon/env": "^2.1.31"
   }
 }

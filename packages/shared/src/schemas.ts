@@ -8,9 +8,9 @@ export const DISH_DIET_TAGS = ["veg", "jain", "egg", "nonveg"] as const;
 export type DishDietTag = (typeof DISH_DIET_TAGS)[number];
 export const DishDietTagSchema = z.enum(DISH_DIET_TAGS);
 
-export const SPICE_LEVELS = ["mild", "medium", "spicy", "extra_spicy"] as const;
-export type SpiceLevel = (typeof SPICE_LEVELS)[number];
-export const SpiceLevelSchema = z.enum(SPICE_LEVELS);
+/** Spice level on a 0 (mildest) to 5 (hottest) scale matching the dataset. */
+export const SpiceLevelSchema = z.number().int().min(0).max(5);
+export type SpiceLevel = z.infer<typeof SpiceLevelSchema>;
 
 export const ORDER_STATUSES = [
   "placed",
@@ -46,12 +46,26 @@ export const HIGH_VALUE_THRESHOLD_PAISE = 200_000;
 /** Confirmation token lifetime in milliseconds (5 minutes). */
 export const CONFIRMATION_TTL_MS = 5 * 60 * 1000;
 
+const ALLERGEN_ALIASES: Record<string, string> = {
+  peanuts: "peanut",
+  tree_nuts: "tree_nut",
+  treenut: "tree_nut",
+  treenuts: "tree_nut",
+  eggs: "egg",
+  shellfishes: "shellfish",
+};
+
+export function normalizeAllergen(value: string): string {
+  const cleaned = value.trim().toLowerCase().replace(/\s+/g, "_");
+  return ALLERGEN_ALIASES[cleaned] ?? cleaned;
+}
+
 export const AllergenSchema = z
   .string()
   .trim()
   .min(1)
   .max(64)
-  .transform((v) => v.toLowerCase());
+  .transform(normalizeAllergen);
 
 export const GeoPointSchema = z.object({
   lat: z.number().min(-90).max(90),
@@ -96,13 +110,15 @@ export const SearchRestaurantsInputSchema = z.object({
 });
 export type SearchRestaurantsInput = z.infer<typeof SearchRestaurantsInputSchema>;
 
+export const ResourceIdSchema = z.string().trim().min(1).max(64);
+
 export const GetMenuInputSchema = z.object({
-  restaurantId: z.string().uuid(),
+  restaurantId: ResourceIdSchema,
 });
 export type GetMenuInput = z.infer<typeof GetMenuInputSchema>;
 
 export const AddToCartInputSchema = z.object({
-  dishId: z.string().uuid(),
+  dishId: ResourceIdSchema,
   quantity: z.number().int().min(0).max(20),
 });
 export type AddToCartInput = z.infer<typeof AddToCartInputSchema>;
