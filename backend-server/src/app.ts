@@ -12,6 +12,7 @@ import { createAuthRouter } from "./routes/auth.js";
 import { createCommerceRouter } from "./routes/commerce.js";
 import { createEvalRouter } from "./routes/eval.js";
 import { createHealthRouter } from "./routes/health.js";
+import { createMcpRouter } from "./routes/mcp.js";
 import { AuthService } from "./services/authService.js";
 import { CommerceService } from "./services/commerceService.js";
 
@@ -59,6 +60,7 @@ export function createApp(deps: AppDependencies): express.Express {
   app.use("/", createHealthRouter(deps.checkReady));
   app.use("/api/auth", authRateLimiter, createAuthRouter(authService));
   app.use("/api/eval", authRateLimiter, createEvalRouter(authService, deps.env));
+  app.use("/mcp", apiRateLimiter, requireAuth(authService), createMcpRouter(commerceService));
   app.use("/api", apiRateLimiter, requireAuth(authService), createCommerceRouter(commerceService));
 
   app.use((_req, _res, next) => {

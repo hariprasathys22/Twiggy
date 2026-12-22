@@ -13,6 +13,7 @@
     "db:seed": "tsx src/db/seed.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@twiggy/shared": "*",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",

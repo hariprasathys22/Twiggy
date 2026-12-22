@@ -6,6 +6,7 @@ import { checkDbHealth, createDbPool } from "./db/pool.js";
 import { logger } from "./lib/logger.js";
 import { MemoryStore } from "./repositories/memoryStore.js";
 import { PostgresStore } from "./repositories/postgresStore.js";
+import { OrderSimulator } from "./services/orderSimulator.js";
 
 async function main(): Promise<void> {
   const env = loadEnv();
@@ -28,6 +29,9 @@ async function main(): Promise<void> {
     checkReady: async () => (pool ? checkDbHealth(pool) : true),
   });
 
+  const simulator = new OrderSimulator(store);
+  simulator.start();
+
   const server = app.listen(env.PORT, () => {
     logger.info("server_started", {
       port: env.PORT,
@@ -38,6 +42,7 @@ async function main(): Promise<void> {
 
   const shutdown = async (signal: string) => {
     logger.info("shutdown_initiated", { signal });
+    simulator.stop();
     server.close(async () => {
       if (pool) {
         await pool.end();

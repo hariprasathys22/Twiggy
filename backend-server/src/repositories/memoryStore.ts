@@ -261,4 +261,22 @@ export class MemoryStore implements TwiggyStore {
     order.updatedAt = now;
     return { ...order, items: order.items.map((i) => ({ ...i })) };
   }
+
+  async listActiveOrders(): Promise<OrderRecord[]> {
+    return [...this.orders.values()]
+      .filter((o) => o.status !== "delivered" && o.status !== "cancelled")
+      .map((o) => ({ ...o, items: o.items.map((i) => ({ ...i })) }));
+  }
+
+  async updateOrderStatus(
+    orderId: string,
+    status: OrderRecord["status"],
+    now: Date
+  ): Promise<OrderRecord | null> {
+    const order = this.orders.get(orderId);
+    if (!order) return null;
+    order.status = status;
+    order.updatedAt = now;
+    return { ...order, items: order.items.map((i) => ({ ...i })) };
+  }
 }

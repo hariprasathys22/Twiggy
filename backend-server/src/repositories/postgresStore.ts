@@ -615,4 +615,72 @@ export class PostgresStore implements TwiggyStore {
     );
     return { ...existing, status: "cancelled", updatedAt: now };
   }
+
+  async listActiveOrders(): Promise<OrderRecord[]> {
+    const res = await this.pool.query<{
+      id: string;
+      user_id: string;
+      restaurant_id: string;
+      confirmation_id: string;
+      status: OrderRecord["status"];
+      total_paise: number;
+      eta_minutes: number;
+      created_at: Date;
+      updated_at: Date;
+    }>(
+      `SELECT id, user_id, restaurant_id, confirmation_id, status, total_paise, eta_minutes, created_at, updated_at
+       FROM orders
+       WHERE status NOT IN ('delivered', 'cancelled')`
+    );
+
+    return res.rows.map((o) => ({
+      id: o.id,
+      userId: o.user_id,
+      restaurantId: o.restaurant_id,
+      confirmationId: o.confirmation_id,
+      status: o.status,
+      totalPaise: o.total_paise,
+      etaMinutes: o.eta_minutes,
+      items: [],
+      createdAt: o.created_at,
+      updatedAt: o.updated_at,
+    }));
+  }
+
+  async updateOrderStatus(
+    orderId: string,
+    status: OrderRecord["status"],
+    now: Date
+  ): Promise<OrderRecord | null> {
+    const res = await this.pool.query<{
+      id: string;
+      user_id: string;
+      restaurant_id: string;
+      confirmation_id: string;
+      status: OrderRecord["status"];
+      total_paise: number;
+      eta_minutes: number;
+      created_at: Date;
+      updated_at: Date;
+    }>(
+      `UPDATE orders SET status = $2, updated_at = $3
+       WHERE id = $1 AND status NOT IN ('delivered', 'cancelled')
+       RETURNING id, user_id, restaurant_id, confirmation_id, status, total_paise, eta_minutes, created_at, updated_at`,
+      [orderId, status, now]
+    );
+    const o = res.rows[0];
+    if (!o) return null;
+    return {
+      id: o.id,
+      userId: o.user_id,
+      restaurantId: o.restaurant_id,
+      confirmationId: o.confirmation_id,
+      status: o.status,
+      totalPaise: o.total_paise,
+      etaMinutes: o.eta_minutes,
+      items: [],
+      createdAt: o.created_at,
+      updatedAt: o.updated_at,
+    };
+  }
 }

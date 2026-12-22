@@ -155,4 +155,6 @@ export interface TwiggyStore {
 
   getOrderByIdForUser(orderId: string, userId: string): Promise<OrderRecord | null>;
   cancelOrderForUser(orderId: string, userId: string, now: Date): Promise<OrderRecord | null>;
+  listActiveOrders(): Promise<OrderRecord[]>;
+  updateOrderStatus(orderId: string, status: OrderStatus, now: Date): Promise<OrderRecord | null>;
 }
